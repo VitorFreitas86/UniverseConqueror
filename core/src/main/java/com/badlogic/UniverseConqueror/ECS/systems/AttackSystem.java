@@ -57,10 +57,10 @@ public class AttackSystem extends IteratingSystem {
         AttackComponent attack = playerEntity.getComponent(AttackComponent.class);
 
         if (attack != null) {
-            attack.remainingAttackPower += amount;  // Adiciona ao remainingAttackPower
-            System.out.println("Aumentando Remaining Attack Power: " + attack.remainingAttackPower);
+            attack.remainingAttackPower += amount;
         }
     }
+
 
     // Método para obter o remainingAttackPower do jogador
     public int getRemainingAttackPower() {

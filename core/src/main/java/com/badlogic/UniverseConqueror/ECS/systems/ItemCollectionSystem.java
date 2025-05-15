@@ -42,7 +42,7 @@ public class ItemCollectionSystem extends IteratingSystem {
         // Verifica se o item não foi coletado e se há colisão com o jogador
         if (!item.isCollected && playerBounds.overlaps(bounds.bounds)) {
             Entity playerEntity = getPlayerEntity();
-            collectItem(entity, playerEntity);  // Chama o método centralizado de coleta
+            collectItem(entity, playerEntity);
         }
     }
 
@@ -68,16 +68,16 @@ public class ItemCollectionSystem extends IteratingSystem {
 
             // Se o item for "SuperAtaque", aumenta o poder de ataque do jogador
             if ("SuperAtaque".equals(item.name)) {
-                attackSystem.increaseAttackPower(5);  // Aumenta o remainingAttackPower em 5
+                attackSystem.increaseAttackPower(5);
             }
             if ("Ataque".equals(item.name)) {
-                attackSystem.increaseAttackPower(1);  // Aumenta o remainingAttackPower em 5
+                attackSystem.increaseAttackPower(1);
             }
            if ("Vida".equals(item.name)) {
             healthSystem.heal(playerEntity,20);
           }
 
-            getEngine().removeEntity(itemEntity);  // Remove a entidade do ECS
+            getEngine().removeEntity(itemEntity);
         }
     }
 

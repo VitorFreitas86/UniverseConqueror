@@ -35,8 +35,8 @@ public class MyContactListener implements ContactListener {
             if (isPlayerAndItemCollision(bodyA, bodyB)) {
                 // Collect item and heal the player if it's a healing item
                 collectItem(bodyA, bodyB, playerEntity);
-            } else {
-                // If not an item, apply damage to the player
+            } else if (!isBulletCollision(bodyA, bodyB)) {
+                // Apply damage to the player if it's not an item or a bullet
                 applyDamageToPlayer(playerEntity, 1);
             }
         }
@@ -69,19 +69,42 @@ public class MyContactListener implements ContactListener {
         Fixture playerFixture = bodyA.getFixtureList().get(0);
         Fixture itemFixture = bodyB.getFixtureList().get(0);
 
-        // Item collision is identified by the string "item" in the fixture's userData
-        return ("item".equals(itemFixture.getUserData()));
+        if ("item".equals(itemFixture.getUserData())) {
+            return true;
+        }
+
+        // Verifica se a colisão é entre o jogador e uma bala
+        if ("bullet".equals(itemFixture.getUserData())) {
+            return false;
+        }
+
+        return false;
     }
 
+    private boolean isBulletCollision(Body bodyA, Body bodyB) {
+        Fixture playerFixture = bodyA.getFixtureList().get(0);
+        Fixture itemFixture = bodyB.getFixtureList().get(0);
+
+        return "bullet".equals(itemFixture.getUserData());
+    }
+
+    private void disposeBullet(Body bulletBody) {
+        if (bulletBody.getUserData() instanceof Entity) {
+            Entity bulletEntity = (Entity) bulletBody.getUserData();
+            // Remove the bullet from the world (destroy Box2D body)
+            bulletBody.getWorld().destroyBody(bulletBody);
+            // Remove the bullet entity from ECS
+            engine.removeEntity(bulletEntity);
+        }
+    }
     // Item collection method, including healing the player if it's a "Vida" item
     private void collectItem(Body bodyA, Body bodyB, Entity playerEntity) {
         Fixture itemFixture = bodyB.getFixtureList().get(0);
 
-        // Check if the userData of the item fixture is "item" and collect
         if ("item".equals(itemFixture.getUserData())) {
             Entity itemEntity = (Entity) itemFixture.getBody().getUserData();
             if (itemEntity != null) {
-                // Call the ItemCollectionSystem method to collect the item
+
                 itemCollectionSystem.collectItem(itemEntity,playerEntity);
 
                 // Remove the item from ECS

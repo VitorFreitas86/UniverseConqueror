@@ -9,9 +9,9 @@ public class AttackComponent implements Component {
     public float attackCooldown = 0.5f;
     public float timeSinceLastAttack = 0f;
 
-    public int maxAttackPower = 100;          // Valor total máximo
-    public int remainingAttackPower = 100;    // Quanto ainda pode atacar
-    public int attackCost = 10;               // Quanto consome por ataque
+    public int maxAttackPower = 100;
+    public int remainingAttackPower = 100;
+    public int attackCost = 10;
 
 
     public AttackComponent() {

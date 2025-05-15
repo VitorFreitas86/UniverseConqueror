@@ -145,7 +145,6 @@ public class MapCollisionHandler {
         return body;
     }
 
-
     // Method to create a Box2D body from a Rectangle (Collision or Jumpable)
     private void createBox2DBody(World world, Rectangle rect, short categoryBits, boolean isSensor) {
         BodyDef bodyDef = new BodyDef();
