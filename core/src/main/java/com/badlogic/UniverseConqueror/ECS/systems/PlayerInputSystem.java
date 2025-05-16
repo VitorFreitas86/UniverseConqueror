@@ -12,6 +12,7 @@ import com.badlogic.ashley.systems.IteratingSystem;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.physics.box2d.World;
@@ -146,6 +147,7 @@ public class PlayerInputSystem extends IteratingSystem {
         StateComponent state = sm.get(entity);
         PhysicsComponent physics = phm.get(entity);
         AttackComponent attack = acm.get(entity);
+        AnimationComponent animation = am.get(entity);
 
         if (  attack.remainingAttackPower>0) {
             Vector2 mousePosition = new Vector2(Gdx.input.getX(), Gdx.input.getY());
@@ -160,22 +162,34 @@ public class PlayerInputSystem extends IteratingSystem {
             System.out.println("Mouse Position in World: " + mousePosition3D);
 
             // Posição do jogador (no mundo)
-            Vector2 playerPosition = new Vector2(physics.body.getPosition().x + 10f, physics.body.getPosition().y - 50f);
+           // Vector2 playerPosition = new Vector2(physics.body.getPosition().x + 10f, physics.body.getPosition().y - 50f);
+// Scale and offset config
+            //float scale = 0.4f;
+            TextureRegion currentFrame = animation.currentFrame;
+            float frameWidth = currentFrame.getRegionWidth() ;
+            float frameHeight = currentFrame.getRegionHeight() ;
+
+            float playerX = physics.body.getPosition().x;
+            float playerY = physics.body.getPosition().y;
+
+            float originX = (playerX + frameWidth / 2f);
+            float originY = (playerY + frameHeight / 2f)-100f;
+
+            float offsetX = animation.facingRight ? -40 : -200;
+            float offsetY = 0;
+
+            Vector2 bulletStartPosition = new Vector2(originX + offsetX, originY + offsetY);
 
             // Calcula a direção do clique (posição do mouse - posição do jogador)
             Vector2 direction = new Vector2(mousePosition3D.x, mousePosition3D.y);  // Normaliza a direção para a posição do clique
 
-            // Verifique a direção calculada para garantir que está correta
-            System.out.println("Bullet Direction: " + direction);
-
-            // Define o estado do personagem como ATTACK
             state.set(StateComponent.State.ATTACK);
 
             // Usa o BulletFactory para criar a bala
             BulletFactory bulletFactory = new BulletFactory();
             try {
                 // Cria a bala, passando a posição do jogador e a direção calculada
-                bulletFactory.createBullet(engine, world, playerPosition.x, playerPosition.y, direction);
+                bulletFactory.createBullet(engine, world, bulletStartPosition.x, bulletStartPosition.y, direction);
                 attack.remainingAttackPower -= 1;
                 if (attack.remainingAttackPower < 0) {
                     attack.remainingAttackPower = 0;
@@ -184,7 +198,11 @@ public class PlayerInputSystem extends IteratingSystem {
                 System.err.println("Erro ao tentar criar a bala: " + e.getMessage());
                 e.printStackTrace();
             }
-
+            if (mousePosition3D.x > bulletStartPosition.x) {
+                animation.facingRight = true;
+            } else {
+                animation.facingRight = false;
+            }
         }
         else{}
     }

@@ -13,6 +13,7 @@ import com.badlogic.ashley.core.PooledEngine;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Cursor;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
@@ -78,6 +79,13 @@ public class GameScreen implements Screen {
     private Rectangle playerBounds;
     private float centerX, centerY;
     private BulletMovementSystem bulletMovementSystem;
+
+    // Crosshair
+    private Texture crosshairTexture;
+    private Vector2 crosshairPosition;
+    private float crosshairScale = 0.03f;
+    private float crosshairWidth, crosshairHeight;
+
     // Constructor
     public GameScreen(GameLauncher game) {
         this.game = game;
@@ -88,6 +96,7 @@ public class GameScreen implements Screen {
 
     @Override
     public void show() {
+
         initializeAssets();
         initializeWorld();
         initializeCamera();
@@ -193,6 +202,7 @@ public class GameScreen implements Screen {
 
 
     private void initializeUI() {
+        Gdx.graphics.setSystemCursor(Cursor.SystemCursor.None);
         skin = new Skin(Gdx.files.internal("ui/uiskin.json"));
         font = new BitmapFont();
 
@@ -350,7 +360,7 @@ public class GameScreen implements Screen {
        engine.addSystem(new HealthSystem(null, null, currentHealth -> healthLabel.setText("Health: " + currentHealth)));
 
         engine.addSystem(bulletRenderSystem);
-        System.out.println("BulletRenderSystem added to engine");
+        engine.addSystem(new CrosshairRenderSystem(batch, camera));
     }
 
     // Código para inicializar UI, renderização, etc.
