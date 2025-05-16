@@ -56,7 +56,7 @@ public class PlayerInputSystem extends IteratingSystem {
 
         // Verifica se o Shift está pressionado
         boolean isShiftPressed = Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT) || Gdx.input.isKeyPressed(Input.Keys.SHIFT_RIGHT);
-        float currentSpeed = isShiftPressed ? Constants.SPRINT_SPEED : Constants.SPEED;
+        float currentSpeed = Constants.SPEED;
 
         // Verifica se há input de teclado
         boolean keyPressed = false;
@@ -80,8 +80,8 @@ public class PlayerInputSystem extends IteratingSystem {
         // Se nenhuma tecla pressionada, usa joystick
         if (!keyPressed && joystick != null && joystick.isMoving()) {
             Vector2 dir = joystick.getDirection(); // vetor normalizado
-            dx = dir.x * currentSpeed;
-            dy = dir.y * currentSpeed;
+            dx = dir.x ;
+            dy = dir.y ;
         }
 
         isMoving = dx != 0 || dy != 0;
@@ -113,7 +113,7 @@ public class PlayerInputSystem extends IteratingSystem {
         if (Gdx.input.isKeyJustPressed(Input.Keys.TAB)) {
             state.set(StateComponent.State.DEFENSE);
         }
-// Ataque com o botão esquerdo do mouse (criação da bala)
+        // Ataque com o botão esquerdo do mouse (criação da bala)
         if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
             // Obtém a posição do clique do mouse (na tela)
             fireBullet(entity);
@@ -122,10 +122,6 @@ public class PlayerInputSystem extends IteratingSystem {
         // Define a animação de movimento
         if (isMoving && isShiftPressed) {
 
-            if (health == null) {
-                System.err.println("Error: HealthComponent is null for player entity.");
-                return;  // Exit early to prevent the NullPointerException
-            }
             state.set(StateComponent.State.FAST_MOVE);
 
 

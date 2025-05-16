@@ -1,5 +1,6 @@
 package com.badlogic.UniverseConqueror.Screens;
 
+import com.badlogic.UniverseConqueror.ContactListener.ContactListenerWrapper;
 import com.badlogic.UniverseConqueror.ECS.components.*;
 import com.badlogic.UniverseConqueror.ECS.systems.*;
 import com.badlogic.UniverseConqueror.ECS.entity.ItemFactory;
@@ -37,7 +38,7 @@ import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.physics.box2d.*;
 import java.util.ArrayList;
-import com.badlogic.ashley.core.Family;
+
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
 
@@ -105,8 +106,10 @@ public class GameScreen implements Screen {
     }
     private void createContactListener() {
         // Cria o MyContactListener e configura o contact listener para o mundo Box2D
-        MyContactListener myContactListener = new MyContactListener(engine, itemCollectionSystem,healthSystem);
-        world.setContactListener(myContactListener);
+//        MyContactListener myContactListener = new MyContactListener(engine, itemCollectionSystem,healthSystem);
+//        world.setContactListener(myContactListener);
+        ContactListenerWrapper contactListenerWrapper = new ContactListenerWrapper(engine, itemCollectionSystem, healthSystem,world);
+        world.setContactListener(contactListenerWrapper);
     }
 
 
@@ -344,7 +347,7 @@ public class GameScreen implements Screen {
         engine.addSystem(attackSystem);
         itemCollectionSystem = new ItemCollectionSystem(playerBounds, itemsLabel, attackSystem, healthSystem);
         engine.addSystem(itemCollectionSystem);
-//        engine.addSystem(new HealthSystem(null, null, currentHealth -> healthLabel.setText("Health: " + currentHealth)));
+       engine.addSystem(new HealthSystem(null, null, currentHealth -> healthLabel.setText("Health: " + currentHealth)));
 
         engine.addSystem(bulletRenderSystem);
         System.out.println("BulletRenderSystem added to engine");

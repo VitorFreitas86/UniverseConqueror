@@ -45,7 +45,7 @@ public class BulletFactory {
         entity.add(transformComponent);
         // Cria e adiciona o componente de física (Box2D)
         PhysicsComponent physics = engine.createComponent(PhysicsComponent.class);
-        physics.body = createBody(world, x, y);
+        physics.body = createBody(world, x, y,entity);
         entity.add(physics);
         System.out.println("Bullet direction: " + direction);
         TextureComponent textureComponent = engine.createComponent(TextureComponent.class);
@@ -57,7 +57,7 @@ public class BulletFactory {
         return entity;
     }
 
-    private Body createBody(World world, float x, float y) {
+    private Body createBody(World world, float x, float y, Entity bulletEntity) {
         BodyDef bodyDef = new BodyDef();
         bodyDef.type = BodyDef.BodyType.DynamicBody;
         bodyDef.position.set(x, y);
@@ -76,6 +76,7 @@ public class BulletFactory {
         // Define o fixture da bala e atribui um userData para facilitar a identificação
         Fixture fixture = body.createFixture(fixtureDef);
         fixture.setUserData("bullet");  // Identifica o fixture como "bullet"
+        body.setUserData(bulletEntity);
         shape.dispose();  // Descarte do shape após o fixture ser criado
         body.setFixedRotation(false);
         return body;

@@ -71,7 +71,9 @@ public class HealthSystem extends EntitySystem {
                     deathSound.play();  // Toca o som de morte
                 }
             }
-
+            System.out.println("Cooldown Timer: " + health.hurtCooldownTimer);
+            System.out.println("Health: " + health.currentHealth);
+            System.out.println("State: " + state.get());
             // Volta para IDLE quando a duração da animação de "HURT" acabar
             if (state.get() == StateComponent.State.HURT && health.hurtDuration <= 0f && health.hurtCooldownTimer <= 0f && !health.isDead()) {
                 state.set(StateComponent.State.IDLE);  // Retorna ao estado IDLE
@@ -92,7 +94,6 @@ public class HealthSystem extends EntitySystem {
 
             health.hurtCooldownTimer = 0.1f;  // 1 segundo de invulnerabilidade
             health.hurtDuration = 0.1f;
-
         }
     }
 

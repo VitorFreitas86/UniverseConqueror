@@ -1,7 +1,5 @@
-package com.badlogic.UniverseConqueror.Utils;
+package com.badlogic.UniverseConqueror.ContactListener;
 
-import com.badlogic.UniverseConqueror.ECS.components.HealthComponent;
-import com.badlogic.UniverseConqueror.ECS.components.ItemComponent;
 import com.badlogic.UniverseConqueror.ECS.components.PlayerComponent;
 import com.badlogic.UniverseConqueror.ECS.systems.HealthSystem;
 import com.badlogic.UniverseConqueror.ECS.systems.ItemCollectionSystem;
@@ -9,14 +7,14 @@ import com.badlogic.ashley.core.Engine;
 import com.badlogic.ashley.core.Entity;
 import com.badlogic.gdx.physics.box2d.*;
 
-public class MyContactListener implements ContactListener {
+public class MapContactListener implements ContactListener {
 
     private final Engine engine;
     private final ItemCollectionSystem itemCollectionSystem; // Item collection system
     private HealthSystem healthSystem;
 
     // Constructor to receive engine, itemCollectionSystem, and healthSystem
-    public MyContactListener(Engine engine, ItemCollectionSystem itemCollectionSystem, HealthSystem healthSystem) {
+    public MapContactListener(Engine engine, ItemCollectionSystem itemCollectionSystem, HealthSystem healthSystem) {
         this.engine = engine;
         this.itemCollectionSystem = itemCollectionSystem; // Initializes itemCollectionSystem
         this.healthSystem = healthSystem;  // Initializes healthSystem

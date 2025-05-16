@@ -40,14 +40,20 @@ public class BulletSystem extends EntitySystem {
            }
             else {
                 // Optionally check for map collision or handle other conditions
-                //checkForCollisionsWithMap(physics.body,physics,entity);
+            //  checkForCollisionsWithMap(physics.body,physics,entity);
            }
         }
     }
    private void checkForCollisionsWithMap(Body bulletBody,PhysicsComponent physics,Entity entity) {
       // Check if bullet's body has collided with any map element (using Box2D collision)
-       physics.body.getWorld().destroyBody(bulletBody);
-      getEngine().removeEntity(entity);
+//       BulletComponent bulletComponent = entity.getComponent(BulletComponent.class);
+//
+//       if (bulletComponent != null) {
+//           // Lógica de remoção ou tratamento da bala após colisão
+//           System.out.println("Bala colidiu com o mapa. Removendo da engine.");
+//           getEngine().removeEntity(entity);  // Remove a entidade da engine
+//           bulletBody.getWorld().destroyBody(bulletBody);  // Destrói o corpo da física da bala
+//       }
     }
 
     // Method to check if a bullet is out of bounds
