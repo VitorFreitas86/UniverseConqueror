@@ -3,6 +3,7 @@ package com.badlogic.UniverseConqueror.Screens;
 import com.badlogic.UniverseConqueror.GameLauncher;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.GL20;
@@ -17,6 +18,8 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 
+import static com.badlogic.UniverseConqueror.GameLauncher.assetManager;
+
 public class GameOverScreen implements Screen {
     private final GameLauncher game;
     private Stage stage;
@@ -29,23 +32,26 @@ public class GameOverScreen implements Screen {
     private Sound clickSound;
     // Adicione esta nova variável
     private Sound gameOverSound;
-
-    public GameOverScreen(GameLauncher game) {
+    private final AssetManager assetManager;
+    public GameOverScreen(GameLauncher game,AssetManager assetManager) {
         this.game = game;
+        this.assetManager = assetManager;
     }
 
     @Override
     public void show() {
         stage = new Stage(new FitViewport(1920, 1080));
         Gdx.input.setInputProcessor(stage);
-        gameOverSound = Gdx.audio.newSound(Gdx.files.internal("audio/gameOver.mp3"));
+        gameOverSound =        assetManager.get("audio/gameOver.mp3", Sound.class);
+
         gameOverSound.play(1.0f);
         batch = new SpriteBatch();
-        skin = new Skin(Gdx.files.internal("ui/uiskin.json"), new TextureAtlas(Gdx.files.internal("ui/uiskin.atlas")));
-        background = new Texture(Gdx.files.internal("background_pause.jpg"));
-        music = Gdx.audio.newMusic(Gdx.files.internal("audio/space_intro_sound.mp3"));
-        hoverSound = Gdx.audio.newSound(Gdx.files.internal("audio/alert0.mp3"));
-        clickSound = Gdx.audio.newSound(Gdx.files.internal("audio/keyboardclick.mp3"));
+        skin = assetManager.get("ui/uiskin.json", Skin.class);
+        background = assetManager.get("background_pause.jpg", Texture.class);
+        music =assetManager.get("audio/space_intro_sound.mp3", Music.class);
+
+        hoverSound = assetManager.get("audio/alert0.mp3", Sound.class);
+        clickSound = assetManager.get("audio/keyboardclick.mp3", Sound.class);
 
         music.setLooping(true);
         music.setVolume(0.2f);
@@ -82,7 +88,7 @@ public class GameOverScreen implements Screen {
             public void changed(ChangeEvent event, Actor actor) {
                 clickSound.play();
                 music.stop();
-                game.setScreen(new MainMenuScreen(game));
+                game.setScreen(new MainMenuScreen(game, assetManager));
             }
         });
 
@@ -150,12 +156,7 @@ public class GameOverScreen implements Screen {
     @Override
     public void dispose() {
         stage.dispose();
-        skin.dispose();
         batch.dispose();
-        background.dispose();
-        music.dispose();
-        hoverSound.dispose();
-        clickSound.dispose();
-        gameOverSound.dispose();
+       assetManager.dispose();
     }
 }

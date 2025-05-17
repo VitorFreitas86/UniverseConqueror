@@ -2,6 +2,7 @@ package com.badlogic.UniverseConqueror.ECS.systems;
 
 import com.badlogic.UniverseConqueror.ECS.components.*;
 import com.badlogic.UniverseConqueror.ECS.entity.BulletFactory;
+import com.badlogic.UniverseConqueror.GameLauncher;
 import com.badlogic.UniverseConqueror.Utils.Constants;
 import com.badlogic.UniverseConqueror.Utils.Joystick;
 import com.badlogic.ashley.core.ComponentMapper;
@@ -32,6 +33,7 @@ public class PlayerInputSystem extends IteratingSystem {
     // Bullet System reference
     private PooledEngine engine;
     private BulletSystem bulletSystem;
+
 
     // Constructor
     public PlayerInputSystem(World world, Joystick joystick, BulletSystem bulletSystem, OrthographicCamera camera, PooledEngine engine) {
@@ -117,7 +119,12 @@ public class PlayerInputSystem extends IteratingSystem {
         // Ataque com o botão esquerdo do mouse (criação da bala)
         if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
             // Obtém a posição do clique do mouse (na tela)
-            fireBullet(entity);
+            if(StateComponent.State.SUPER_ATTACK == state.get()) {
+            fireBullet(entity,true);
+            }
+            else {
+                fireBullet(entity,false);
+            }
 
         }
         // Define a animação de movimento
@@ -142,7 +149,7 @@ public class PlayerInputSystem extends IteratingSystem {
         }
     }
 
-    private void fireBullet(Entity entity)
+    private void fireBullet(Entity entity, boolean fireball)
     {
         StateComponent state = sm.get(entity);
         PhysicsComponent physics = phm.get(entity);
@@ -183,21 +190,29 @@ public class PlayerInputSystem extends IteratingSystem {
             // Calcula a direção do clique (posição do mouse - posição do jogador)
             Vector2 direction = new Vector2(mousePosition3D.x, mousePosition3D.y);  // Normaliza a direção para a posição do clique
 
-            state.set(StateComponent.State.ATTACK);
-
             // Usa o BulletFactory para criar a bala
-            BulletFactory bulletFactory = new BulletFactory();
+            BulletFactory bulletFactory = new BulletFactory(GameLauncher.assetManager);
             try {
-                // Cria a bala, passando a posição do jogador e a direção calculada
-                bulletFactory.createBullet(engine, world, bulletStartPosition.x, bulletStartPosition.y, direction);
-                attack.remainingAttackPower -= 1;
-                if (attack.remainingAttackPower < 0) {
-                    attack.remainingAttackPower = 0;
+                if(!fireball) {
+                    // Cria a bala, passando a posição do jogador e a direção calculada
+                    bulletFactory.createProjectile(engine, world, bulletStartPosition.x, bulletStartPosition.y, direction, ProjectileComponent.ProjectileType.BULLET);
+                    attack.remainingAttackPower -= 1;
+                    if (attack.remainingAttackPower < 0) {
+                        attack.remainingAttackPower = 0;
+                    }
+                }
+                else{
+                    bulletFactory.createProjectile(engine, world, bulletStartPosition.x, bulletStartPosition.y, direction, ProjectileComponent.ProjectileType.FIREBALL);
+                    attack.remainingAttackPower -= 5;
+                    if (attack.remainingAttackPower < 0) {
+                        attack.remainingAttackPower = 0;
+                    }
                 }
             } catch (Exception e) {
                 System.err.println("Erro ao tentar criar a bala: " + e.getMessage());
                 e.printStackTrace();
             }
+
             if (mousePosition3D.x > bulletStartPosition.x) {
                 animation.facingRight = true;
             } else {

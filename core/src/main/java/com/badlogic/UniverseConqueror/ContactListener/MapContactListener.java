@@ -10,14 +10,14 @@ import com.badlogic.gdx.physics.box2d.*;
 public class MapContactListener implements ContactListener {
 
     private final Engine engine;
-    private final ItemCollectionSystem itemCollectionSystem; // Item collection system
+    private final ItemCollectionSystem itemCollectionSystem;
     private HealthSystem healthSystem;
 
     // Constructor to receive engine, itemCollectionSystem, and healthSystem
     public MapContactListener(Engine engine, ItemCollectionSystem itemCollectionSystem, HealthSystem healthSystem) {
         this.engine = engine;
-        this.itemCollectionSystem = itemCollectionSystem; // Initializes itemCollectionSystem
-        this.healthSystem = healthSystem;  // Initializes healthSystem
+        this.itemCollectionSystem = itemCollectionSystem;
+        this.healthSystem = healthSystem;
     }
 
     @Override
@@ -31,11 +31,9 @@ public class MapContactListener implements ContactListener {
         if (playerEntity != null) {
             // Check if the collision is with an item
             if (isPlayerAndItemCollision(bodyA, bodyB)) {
-                // Collect item and heal the player if it's a healing item
                 collectItem(bodyA, bodyB, playerEntity);
             } else if (!isBulletCollision(bodyA, bodyB)) {
-                // Apply damage to the player if it's not an item or a bullet
-                applyDamageToPlayer(playerEntity, 1);
+                applyDamageToPlayer(playerEntity, 100);
             }
         }
     }
@@ -59,7 +57,7 @@ public class MapContactListener implements ContactListener {
             }
         }
 
-        return null; // Returns null if no player entity found
+        return null;
     }
 
     // Checks if the collision is between the player and an item
@@ -70,9 +68,7 @@ public class MapContactListener implements ContactListener {
         if ("item".equals(itemFixture.getUserData())) {
             return true;
         }
-
-        // Verifica se a colisão é entre o jogador e uma bala
-        if ("bullet".equals(itemFixture.getUserData())) {
+        if ("bullet".equals(itemFixture.getUserData()) || "fireball".equals(itemFixture.getUserData())) {
             return false;
         }
 
@@ -82,19 +78,17 @@ public class MapContactListener implements ContactListener {
     private boolean isBulletCollision(Body bodyA, Body bodyB) {
         Fixture playerFixture = bodyA.getFixtureList().get(0);
         Fixture itemFixture = bodyB.getFixtureList().get(0);
-
-        return "bullet".equals(itemFixture.getUserData());
+        return "bullet".equals(itemFixture.getUserData()) || "fireball".equals(itemFixture.getUserData());
     }
 
     private void disposeBullet(Body bulletBody) {
         if (bulletBody.getUserData() instanceof Entity) {
             Entity bulletEntity = (Entity) bulletBody.getUserData();
-            // Remove the bullet from the world (destroy Box2D body)
             bulletBody.getWorld().destroyBody(bulletBody);
-            // Remove the bullet entity from ECS
             engine.removeEntity(bulletEntity);
         }
     }
+
     // Item collection method, including healing the player if it's a "Vida" item
     private void collectItem(Body bodyA, Body bodyB, Entity playerEntity) {
         Fixture itemFixture = bodyB.getFixtureList().get(0);
@@ -102,18 +96,8 @@ public class MapContactListener implements ContactListener {
         if ("item".equals(itemFixture.getUserData())) {
             Entity itemEntity = (Entity) itemFixture.getBody().getUserData();
             if (itemEntity != null) {
-
                 itemCollectionSystem.collectItem(itemEntity,playerEntity);
-
-                // Remove the item from ECS
                 engine.removeEntity(itemEntity);
-
-                // If the collected item is "Vida", heal the player
-//                ItemComponent item = itemEntity.getComponent(ItemComponent.class);
-//                if ("Vida".equals(item.name) && playerEntity != null) {
-//                    // Heal the player with a specific amount (example: 20)
-//                    healthSystem.heal(playerEntity, 20);  // Heal the player by 20 health points
-//                }
             }
         }
     }
@@ -122,13 +106,11 @@ public class MapContactListener implements ContactListener {
     private void applyDamageToPlayer(Entity playerEntity, int damageAmount) {
         try {
             if (playerEntity != null) {
-                // Use the HealthSystem to apply damage
-                healthSystem.damage(playerEntity, damageAmount);  // Applies damage to the player
+                healthSystem.damage(playerEntity, damageAmount);
             }
         } catch (Exception e) {
-            // Catch the exception and print the error message
             System.err.println("Error applying damage to the player: " + e.getMessage());
-            e.printStackTrace();  // Optional: Print the stack trace for debugging
+            e.printStackTrace();
         }
     }
 

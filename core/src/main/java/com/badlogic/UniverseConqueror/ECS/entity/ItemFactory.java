@@ -8,6 +8,7 @@ import com.badlogic.UniverseConqueror.ECS.components.PositionComponent;
 import com.badlogic.ashley.core.Entity;
 import com.badlogic.ashley.core.PooledEngine;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.physics.box2d.*;
 
@@ -17,19 +18,21 @@ public class ItemFactory {
     private float x, y;
     private String texturePath;
     private Entity entity;
+    private final AssetManager assetManager;
 
-    public ItemFactory(String name, float x, float y, String texturePath) {
+    public ItemFactory(String name, float x, float y, String texturePath,AssetManager assetManager) {
         this.name = name;
         this.x = x;
         this.y = y;
         this.texturePath = texturePath;
-        itemTexture = new Texture(Gdx.files.internal(texturePath));
+        this.assetManager = assetManager;
+
+        itemTexture = assetManager.get(texturePath, Texture.class);
     }
 
     public Entity createEntity(PooledEngine engine, World world) {
         // Create a new entity
         entity = engine.createEntity();
-        System.out.println("Criando entidade para o item: " + name);
         // Create and add position component
         PositionComponent position = engine.createComponent(PositionComponent.class);
         position.position.set(x, y);

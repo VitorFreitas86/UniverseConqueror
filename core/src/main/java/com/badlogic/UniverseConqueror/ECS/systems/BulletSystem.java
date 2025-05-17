@@ -1,10 +1,9 @@
 package com.badlogic.UniverseConqueror.ECS.systems;
 
 import com.badlogic.UniverseConqueror.ECS.components.*;
+import com.badlogic.UniverseConqueror.Utils.AssetPaths;
 import com.badlogic.ashley.core.*;
 import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.physics.box2d.Body;
 
@@ -19,7 +18,7 @@ public class BulletSystem extends EntitySystem {
     private OrthographicCamera camera;
 
     public BulletSystem(OrthographicCamera camera) {
-        bulletTexture = new Texture("bullet.png");  // Carrega a textura da bala
+        bulletTexture = new Texture(AssetPaths.BULLET_TEXTURE);  // Carrega a textura da bala
         this.camera = camera;
     }
 

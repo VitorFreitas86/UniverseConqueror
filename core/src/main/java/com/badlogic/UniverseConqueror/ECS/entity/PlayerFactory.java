@@ -26,8 +26,8 @@ public class PlayerFactory {
 
         // Criar componentes relacionados à física e Box2D
         PhysicsComponent physicsComponent = engine.createComponent(PhysicsComponent.class);
-        BodyComponent bodyComponent = createBody(position, world);  // Cria o corpo físico
-        Body body = bodyComponent.body; // <- agora tens acesso ao body
+        BodyComponent bodyComponent = createBody(position, world);
+        Body body = bodyComponent.body;
         physicsComponent.body = body;
 
         // Outros componentes do jogador
@@ -75,32 +75,24 @@ public class PlayerFactory {
     public static BodyComponent createBody(Vector2 position, World world) {
         BodyDef bodyDef = new BodyDef();
         bodyDef.position.set(position);  // Define a posição do corpo no mundo (centro do jogador)
-        bodyDef.type = BodyDef.BodyType.DynamicBody;  // Corpo dinâmico
+        bodyDef.type = BodyDef.BodyType.DynamicBody;
 
         // Criação do corpo no mundo
         Body body = world.createBody(bodyDef);
 
-        // Criando a forma de colisão (garantindo que ela esteja centralizada)
+        // Criando a forma de colisão
         PolygonShape shape = new PolygonShape();
-        shape.setAsBox(40f, 40f);  // Forma de colisão centralizada (box de 64x64)
+        shape.setAsBox(40f, 40f);
 
         // Definição do fixture para o corpo
         FixtureDef fixtureDef = new FixtureDef();
         fixtureDef.shape = shape;
-        fixtureDef.density = 1.0f;  // Definir a densidade do jogador
-        fixtureDef.friction = 0.5f;  // Fricção para controlar deslizamento
-        fixtureDef.restitution = 0.3f;  // Baixa restituição para evitar quicar
+        fixtureDef.density = 1.0f;
+        fixtureDef.friction = 0.5f;
+        fixtureDef.restitution = 0.3f;
 
         // Aplica o fixture ao corpo
         body.createFixture(fixtureDef);
-
-        // Ajuste do centro de massa (garantindo que está no centro do corpo)
-//        MassData massData = new MassData();
-//        massData.center.set(0, 0);  // Definir o centro de massa no centro do corpo
-//        massData.mass = 1.0f;       // Defina a massa do jogador (ajuste conforme necessário)
-//        massData.I = 0.1f;          // Definindo a inércia (resistência à rotação)
-//        body.setMassData(massData); // Aplicando os dados de massa ao corpo
-
 
         // Descartar o shape após o uso para liberar memória
         shape.dispose();

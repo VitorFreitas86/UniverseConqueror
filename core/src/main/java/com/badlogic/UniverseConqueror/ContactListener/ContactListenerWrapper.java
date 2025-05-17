@@ -7,12 +7,12 @@ import com.badlogic.gdx.physics.box2d.*;
 
 public class ContactListenerWrapper implements ContactListener {
 
-    private final MapContactListener myContactListener;
+    private final MapContactListener mapContactListener;
     private final BulletContactListener bulletContactListener;
     private final World world;
     public ContactListenerWrapper(Engine engine, ItemCollectionSystem itemCollectionSystem, HealthSystem healthSystem,World world) {
         this.world = world;
-        this.myContactListener = new MapContactListener(engine, itemCollectionSystem, healthSystem);
+        this.mapContactListener = new MapContactListener(engine, itemCollectionSystem, healthSystem);
         this.bulletContactListener = new BulletContactListener(engine,world);
 
     }
@@ -21,24 +21,24 @@ public class ContactListenerWrapper implements ContactListener {
     public void beginContact(Contact contact) {
         // Delegate to both listeners
         bulletContactListener.beginContact(contact); // Handles bullet collisions
-        myContactListener.beginContact(contact);     // Handles other collisions (player, items, etc.)
+        mapContactListener.beginContact(contact);     // Handles other collisions (player, items, etc.)
     }
 
     @Override
     public void endContact(Contact contact) {
-        myContactListener.endContact(contact);
+        mapContactListener.endContact(contact);
         bulletContactListener.endContact(contact);
     }
 
     @Override
     public void preSolve(Contact contact, Manifold oldManifold) {
-        myContactListener.preSolve(contact, oldManifold);
+        mapContactListener.preSolve(contact, oldManifold);
         bulletContactListener.preSolve(contact, oldManifold);
     }
 
     @Override
     public void postSolve(Contact contact, ContactImpulse impulse) {
-        myContactListener.postSolve(contact, impulse);
+        mapContactListener.postSolve(contact, impulse);
         bulletContactListener.postSolve(contact, impulse);
     }
 }

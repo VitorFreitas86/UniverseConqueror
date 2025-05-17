@@ -13,6 +13,7 @@ import com.badlogic.ashley.core.PooledEngine;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Cursor;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
@@ -41,6 +42,8 @@ import com.badlogic.gdx.physics.box2d.*;
 import java.util.ArrayList;
 
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+
+import static com.badlogic.UniverseConqueror.GameLauncher.assetManager;
 
 
 public class GameScreen implements Screen {
@@ -80,11 +83,7 @@ public class GameScreen implements Screen {
     private float centerX, centerY;
     private BulletMovementSystem bulletMovementSystem;
 
-    // Crosshair
-    private Texture crosshairTexture;
-    private Vector2 crosshairPosition;
-    private float crosshairScale = 0.03f;
-    private float crosshairWidth, crosshairHeight;
+    private final AssetManager assetManager;
 
     // Constructor
     public GameScreen(GameLauncher game) {
@@ -92,6 +91,7 @@ public class GameScreen implements Screen {
         this.playingTimer = new Timer(Float.MAX_VALUE);
         this.shapeRenderer = new ShapeRenderer();
         this.engine = new PooledEngine();
+        this.assetManager = GameLauncher.assetManager;
     }
 
     @Override
@@ -107,16 +107,15 @@ public class GameScreen implements Screen {
         initializeInputProcessor();
         createContactListener();
     }
+
     private void initializeInputProcessor() {
         InputMultiplexer multiplexer = new InputMultiplexer();
         multiplexer.addProcessor(stage);
         multiplexer.addProcessor(cameraInputSystem.getInputAdapter());
         Gdx.input.setInputProcessor(multiplexer);
     }
+
     private void createContactListener() {
-        // Cria o MyContactListener e configura o contact listener para o mundo Box2D
-//        MyContactListener myContactListener = new MyContactListener(engine, itemCollectionSystem,healthSystem);
-//        world.setContactListener(myContactListener);
         ContactListenerWrapper contactListenerWrapper = new ContactListenerWrapper(engine, itemCollectionSystem, healthSystem,world);
         world.setContactListener(contactListenerWrapper);
     }
@@ -137,6 +136,7 @@ public class GameScreen implements Screen {
         updateCameraIcon();
         updateCameraPosition();
     }
+
     private void updateCameraIcon() {
         // Alterna o ícone da câmera dependendo do estado
         if (cameraInputSystem.isFollowingPlayer()) {
@@ -145,7 +145,6 @@ public class GameScreen implements Screen {
             cameraIconImage.setDrawable(new TextureRegionDrawable(cameraOffTexture));
         }
     }
-
 
     private void updateTimer(float delta) {
         playingTimer.update(delta);
@@ -156,6 +155,7 @@ public class GameScreen implements Screen {
         String timeFormatted = String.format("%02d:%02d:%02d", hours, minutes, seconds);
         timerLabel.setText(timeFormatted);
     }
+
     @Override
     public void render(float delta) {
         Gdx.gl.glClearColor(0, 0, 0, 1);
@@ -171,14 +171,12 @@ public class GameScreen implements Screen {
         healthLabel.setText("Health: " + health.currentHealth);
         itemsLabel.setText("Items: " + itemCollectionSystem.getCollectedCount());
         attackPowerLabel.setText("Attack: " + attackSystem.getRemainingAttackPower());
-        // Inicia o SpriteBatch
         SpriteBatch batch = new SpriteBatch();
-        batch.begin();  // Começa a renderização
+        batch.begin();
 
-        // Renderiza as balas diretamente aqui
         bulletRenderSystem.update(delta);
 
-        batch.end();  // Finaliza a renderização
+        batch.end();
 
         renderWorld();
         stage.draw();
@@ -187,9 +185,9 @@ public class GameScreen implements Screen {
     private void initializeItems() {
         ArrayList<ItemFactory> items = new ArrayList<>();
 
-        items.add(new ItemFactory("Vida", centerX + 100, centerY, "item.png"));
-        items.add(new ItemFactory("Ataque", centerX + 150, centerY + 50, "bullet_item.png"));
-        items.add(new ItemFactory("SuperAtaque", centerX + 250, centerY + 70, "fireball_logo.png"));
+        items.add(new ItemFactory("Vida", centerX + 100, centerY, AssetPaths.ITEM_VIDA,assetManager));
+        items.add(new ItemFactory("Ataque", centerX + 150, centerY + 50, AssetPaths.ITEM_ATAQUE,assetManager));
+        items.add(new ItemFactory("SuperAtaque", centerX + 250, centerY + 70, AssetPaths.ITEM_SUPER_ATAQUE,assetManager));
 
         // Adiciona cada item à engine
         for (ItemFactory item : items)  {
@@ -203,7 +201,7 @@ public class GameScreen implements Screen {
 
     private void initializeUI() {
         Gdx.graphics.setSystemCursor(Cursor.SystemCursor.None);
-        skin = new Skin(Gdx.files.internal("ui/uiskin.json"));
+        skin =  assetManager.get(AssetPaths.UI_SKIN_JSON, Skin.class);
         font = new BitmapFont();
 
         // Footer UI setup
@@ -225,7 +223,9 @@ public class GameScreen implements Screen {
         stage.addActor(timerTable);
 
         // Joystick setup
-        joystick = new Joystick(new Texture("joystick_base.png"), new Texture("joystick_knob.png"), 100f, 100f, 60f);
+        Texture base = assetManager.get(AssetPaths.JOYSTICK_BASE, Texture.class);
+        Texture knob = assetManager.get(AssetPaths.JOYSTICK_KNOB, Texture.class);
+        joystick = new Joystick(base,knob, 100f, 100f, 60f);
         joystick.setPosition(50, 50);
         stage.addActor(joystick);
 
@@ -240,10 +240,15 @@ public class GameScreen implements Screen {
         cameraIconImage.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                boolean following = cameraInputSystem.isFollowingPlayer();
-                cameraInputSystem.setCameraFollow(!following);
-                String newIcon = !following ? "camera_on.png" : "camera_off.png";
-                cameraIconImage.setDrawable(new TextureRegionDrawable(new TextureRegion(new Texture(newIcon))));
+//                boolean following = cameraInputSystem.isFollowingPlayer();
+//                cameraInputSystem.setCameraFollow(!following);
+//                String newIcon = !following ? "camera_on.png" : "camera_off.png";
+//                cameraIconImage.setDrawable(new TextureRegionDrawable(new TextureRegion(new Texture(newIcon))));
+                Texture cameraOnTexture = assetManager.get(AssetPaths.CAMERA_ON_ICON, Texture.class);
+                Texture cameraOffTexture = assetManager.get(AssetPaths.CAMERA_OFF_ICON, Texture.class);
+                cameraIconImage.setDrawable(new TextureRegionDrawable(new TextureRegion(
+                    cameraInputSystem.isFollowingPlayer() ? cameraOnTexture : cameraOffTexture
+                )));
             }
         });
         stage.addActor(uiTable);
@@ -251,15 +256,12 @@ public class GameScreen implements Screen {
 
     private void initializeLabels() {
         healthMapper = ComponentMapper.getFor(HealthComponent.class);
-
-
         HealthComponent healthComponent = healthMapper.get(player);
-
-
-
         healthLabel = new Label("Health: " + healthComponent.currentHealth, skin);
+
         attackPowerLabel = new Label("Attack: " , skin);
         itemsLabel = new Label("Items: 0", skin);
+
         // UI skin setup
         uiskinTexture = new Texture("ui/uiskin.png");
         healthBackground = new TextureRegionDrawable(new TextureRegion(uiskinTexture, 0, 80, 190, 75));
@@ -290,8 +292,8 @@ public class GameScreen implements Screen {
 
     }
     private void initializeAssets() {
-        cameraOnTexture = new TextureRegion(new Texture("camera_on.png"));
-        cameraOffTexture = new TextureRegion(new Texture("camera_off.png"));
+        cameraOnTexture = new TextureRegion(assetManager.get(AssetPaths.CAMERA_ON_ICON, Texture.class));
+        cameraOffTexture = new TextureRegion(assetManager.get(AssetPaths.CAMERA_OFF_ICON, Texture.class));
     }
 
     private void initializeWorld() {
@@ -360,12 +362,8 @@ public class GameScreen implements Screen {
        engine.addSystem(new HealthSystem(null, null, currentHealth -> healthLabel.setText("Health: " + currentHealth)));
 
         engine.addSystem(bulletRenderSystem);
-        engine.addSystem(new CrosshairRenderSystem(batch, camera));
+        engine.addSystem(new CrosshairRenderSystem(batch, camera,assetManager));
     }
-
-    // Código para inicializar UI, renderização, etc.
-
-
 
     private void renderWorld() {
         mapRenderer.setView(camera);
@@ -377,7 +375,7 @@ public class GameScreen implements Screen {
 
     private void triggerGameOver(HealthComponent health) {
         if (health != null && health.isDead()) {
-            game.setScreen(new GameOverScreen(game));
+            game.setScreen(new GameOverScreen(game,assetManager));
         }
     }
 
@@ -401,5 +399,6 @@ public class GameScreen implements Screen {
         mapRenderer.dispose();
         debugRenderer.dispose();
         shapeRenderer.dispose();
+        assetManager.dispose();
     }
 }
